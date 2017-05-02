@@ -1,8 +1,8 @@
 # What can you do with Simple-Stack? How?
 
-While Simple-Stack provides the `DefaultStateChanger`, that doesn't mean you can't customize your very own lifecycle as you see fit.
+While Simple-Stack provides the `DefaultStateChanger`, that doesn't mean you can't customize your very own lifecycle as you see fit. In fact, you **should** tailor your navigation to your needs!
 
-Generally you just need to be able to restore the view for the given top key, at the state where it initially was.
+Though generally, you just need to be able to restore the view for the given top key, at the state where it initially was.
 
 In an ideal world, for that, the following would be enough:
 
