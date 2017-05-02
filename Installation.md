@@ -1,6 +1,4 @@
-# Installation
-
-## The big picture
+# The big picture
 
 By default, you'd only need a `Backstack` instance and set a `StateChanger` to manipulate and navigate between your states. However, that wouldn't survive process death and wouldn't allow saving your viewstate - which is why generally, you'd need a `BackstackManager` instance.
 
@@ -9,6 +7,8 @@ But it's worth knowing that freezing/unfreezing the queue, surviving config chan
 Therefore, two additional "utility classes" are provided that help with integrating the `BackstackManager`.
 
 These classes are the `BackstackDelegate` and the `Navigator`.
+
+# Installation
 
 ## Navigator
 
