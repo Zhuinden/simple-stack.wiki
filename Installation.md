@@ -1,0 +1,134 @@
+# Installation
+
+## The big picture
+
+By default, you'd only need a `Backstack` instance and set a `StateChanger` to manipulate and navigate between your states. However, that wouldn't survive process death and wouldn't allow saving your viewstate - which is why generally, you'd need a `BackstackManager` instance.
+
+But it's worth knowing that freezing/unfreezing the queue, surviving config change and process death; they need different lifecycle callbacks to work.
+
+Therefore, two additional "utility classes" are provided that help with integrating the `BackstackManager`.
+
+These classes are the `BackstackDelegate` and the `Navigator`.
+
+## Navigator
+
+If you're above API 11+ and you're **not** trying to use Simple-Stack as a replacement for the fragment backstack, then you most likely need `Navigator`.
+
+`Navigator` creates a `BackstackHost` (retained fragment) internally, and survives config changes while listening to all required lifecycle callbacks.
+
+The simplest integration for Navigator would look like this:
+
+``` java
+public class MainActivity
+        extends AppCompatActivity {
+    public static final String TAG = "MainActivity";
+
+    @BindView(R.id.root)
+    RelativeLayout root;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        ButterKnife.bind(this);
+
+        Navigator.install(this, root, HistoryBuilder.single(FirstKey.create()));
+    }
+
+    @Override
+    public void onBackPressed() {
+        if(!Navigator.onBackPressed(this)) {
+            super.onBackPressed();
+        }
+    }
+}
+```
+
+But there are additional means to `configure()` the Navigator, for example providing a custom key parceler (which can make your state be parcelable if by default it isn't), or a configured version of the `DefaultStateChanger`.
+
+``` java
+        Backstack backstack = Navigator.configure()
+                .setDeferredInitialization(true)
+                .setStateChanger(DefaultStateChanger.configure()
+                        .setExternalStateChanger(this)
+                        .setViewChangeCompletionListener(this)
+                        .create(this, root))
+                .install(this, root, HistoryBuilder.single(TasksKey.create()));
+        backstackHolder.setBackstack(backstack);
+```
+
+You're not required to provide the `DefaultStateChanger` as a state changer, you can provide any `StateChanger` you like. This is really just for convenience so that you don't need to implement swapping views and persisting/restoring their states manually.
+
+If you use the `DefaultStateChanger`, then your keys are expected to implement `StateKey` interface (which specifies a view change handler - that determines how you animate your views; and also the layout resource for view inflation).
+
+## BackstackDelegate
+
+The `BackstackDelegate` is the original lifecycle integration, where you had to delegate all callbacks manually. Typically not needed, unless you need some sort of fine-grained behavior (as in, you need to be able to create the backstack before `super.onCreate()` - as it is the case with fragments; or you need to manage multiple backstacks inside the same *activity*).
+
+``` java
+    BackstackDelegate backstackDelegate;
+    DefaultStateChanger defaultStateChanger;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        ButterKnife.bind(this);
+
+        backstackDelegate = new BackstackDelegate(null);
+        backstackDelegate.onCreate(savedInstanceState, //
+                getLastCustomNonConfigurationInstance(), //
+                HistoryBuilder.single(new FirstKey()));
+        defaultStateChanger = DefaultStateChanger.configure()
+                .setStatePersistenceStrategy(new DefaultStateChanger.StatePersistenceStrategy() { // <-- default uses Navigator
+                    @Override
+                    public void persistViewToState(@NonNull Object previousKey, @NonNull View previousView) {
+                        backstackDelegate.persistViewToState(previousView);
+                    }
+
+                    @Override
+                    public void restoreViewFromState(@NonNull Object newKey, @NonNull View newView) {
+                        backstackDelegate.restoreViewFromState(newView);
+                    }
+                })
+                .create(this, root);
+        backstackDelegate.setStateChanger(defaultStateChanger);
+    }
+
+    @Override
+    public Object onRetainCustomNonConfigurationInstance() {
+        return backstackDelegate.onRetainCustomNonConfigurationInstance();
+    }
+
+    @Override
+    protected void onPostResume() {
+        super.onPostResume();
+        backstackDelegate.onPostResume();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if(!backstackDelegate.onBackPressed()) {
+            super.onBackPressed();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        backstackDelegate.onPause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        backstackDelegate.persistViewToState(root.getChildAt(0)); // <-- !
+        backstackDelegate.onSaveInstanceState(outState);
+    }
+
+    @Override
+    protected void onDestroy() {
+        backstackDelegate.onDestroy();
+        super.onDestroy();
+    }
+```
