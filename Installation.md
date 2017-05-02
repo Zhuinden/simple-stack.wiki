@@ -55,6 +55,7 @@ But there are additional means to `configure()` the Navigator, for example provi
                         .create(this, root))
                 .install(this, root, HistoryBuilder.single(TasksKey.create()));
         backstackHolder.setBackstack(backstack);
+        Navigator.executeDeferredInitialization(this);
 ```
 
 You're not required to provide the `DefaultStateChanger` as a state changer, you can provide any `StateChanger` you like. This is really just for convenience so that you don't need to implement swapping views and persisting/restoring their states manually.
