@@ -2,8 +2,6 @@
 
 If you don't like writing the same thing over and over again, you come to expect *sensible* default behavior.
 
-In **Flow 1.0-alpha**, the default behavior sets the content view of the Activity to be a text view that displays the current key. Maybe fine for a `Hello World`, but not much beyond that.
-
 In **Simple-Stack**, the behavior of `DefaultStateChanger` is the following:
 
 - it persists the state of the previous view (both hierarchy state, and by `Bundleable` interface if implemented)
