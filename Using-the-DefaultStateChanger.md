@@ -14,6 +14,32 @@ Of course, for this to work, **`StateKey` must be implemented**, which specifies
 
 The default state changer uses a `KeyContextWrapper` as the base context of your view, thus allowing you to obtain the key associated with your view directly via `Backstack.getKey(getContext())`.
 
+# StateKeys
+
+By default, `StateKey`s provide the layout to inflate, and the view change handler used during forward and backward animation.
+
+In the following example, this is an auto-value generated immutable class that is parcelable, and also properly implements `equals()` and `hashCode()`.
+
+``` java
+@AutoValue
+public abstract class FirstKey
+        implements StateKey, Parcelable {
+    public static FirstKey create() {
+        return new AutoValue_FirstKey();
+    }
+
+    @Override
+    public int layout() {
+        return R.layout.path_first;
+    }
+
+    @Override
+    public ViewChangeHandler viewChangeHandler() {
+        return new SegueViewChangeHandler();
+    }
+}
+```
+
 # Configuring the default state changer
 
 To provide additional custom behavior, the `DefaultStateChanger` allows "hooks" where you can execute your pre-defined strategies. An example would be the following:
