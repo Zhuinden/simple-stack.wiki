@@ -16,6 +16,8 @@ The following tasks need to be done:
 
 - if `onPause()` froze navigation, then `onResume()` or `onPostResume()` should unfreeze it
 
+- animations (state transition) aren't immediate, so a state change can be an asynchronous operation 
+
 ------
 
 With that in mind, Simple-Stack provides means to easily hide all that bogus and concentrate on your backstack and your active state.
