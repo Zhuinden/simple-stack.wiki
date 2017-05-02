@@ -10,7 +10,7 @@ In **Simple-Stack**, the behavior of `DefaultStateChanger` is the following:
  
 - and executes a "view change" in-between to animate this transition using the specified "view change handler".
 
-Of course, for this to work, **in order to use `DefaultStateChanger`, your state keys must implement `StateKey`**, which specifies the layout resource id, and the view change handler.
+Of course, for this to work, and **in order to use `DefaultStateChanger`, your state keys must implement `StateKey`**, which specifies the layout resource id, and the view change handler.
 
 The default state changer uses a `KeyContextWrapper` as the base context of your view, thus allowing you to obtain the key associated with your view directly via `Backstack.getKey(getContext())`.
 
