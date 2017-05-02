@@ -14,7 +14,7 @@ In **Simple-Stack**, the behavior of `DefaultStateChanger` is the following:
 
 Of course, for this to work, **`StateKey` must be implemented**, which specifies the layout resource id, and the view change handler.
 
-The default state changer uses a `KeyContextWrapper` as the base context of your view (also accessible via `stateChange.createContext(baseContext, key)`), thus allowing you to obtain the key associated with your view directly via `Backstack.getKey(getContext())`.
+The default state changer uses a `KeyContextWrapper` as the base context of your view, thus allowing you to obtain the key associated with your view directly via `Backstack.getKey(getContext())`.
 
 # Configuring the default state changer
 
