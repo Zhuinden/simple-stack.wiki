@@ -4,6 +4,12 @@ While Simple-Stack provides the `DefaultStateChanger`, that doesn't mean you can
 
 Generally you just need to be able to restore the view for the given top key, at the state where it initially was.
 
+In an ideal world, for that, the following would be enough:
+
+``` java
+Navigator.install(this, root, HistoryBuilder.single(FirstKey.create()));
+```
+
 There are some tricky things however, which were always tricky either with fragments, or with any other solution. For these use-cases, sample project is provided.
 
 - "Target views", as in communicating between custom viewgroups: [MVP example's `MessageQueue`](https://github.com/Zhuinden/simple-stack/tree/master/simple-stack-example-mvp)
