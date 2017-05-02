@@ -20,4 +20,4 @@ The following tasks need to be done:
 
 With that in mind, Simple-Stack provides means to easily hide all that bogus and concentrate on your backstack and your active state.
 
-And even provides some sensible defaults to start out with for a Single-Activity view-based architecture.
+Simple-Stack also provides some sensible defaults to start out with for a Single-Activity view-based architecture.
