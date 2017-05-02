@@ -6,7 +6,7 @@ As [Dianne Hackborn from the Android development team once said](https://plus.go
 
 You don't need multiple Activities to manage your "flow" inside your application. 
 
-In my experience, using **one** Activity instead of orchestrating multiple of them is much easier to work with. But the alternatives had too much baggage to work around.
+In my experience, using **one** Activity instead of orchestrating multiple of them is much easier to work with. But the alternatives had too much baggage to work around, or were far too opinionated for my liking.
 
 This is why Simple-Stack was created.
 
