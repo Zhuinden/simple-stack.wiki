@@ -4,7 +4,7 @@ By default, you'd only need a `Backstack` instance and set a `StateChanger` to m
 
 But it's worth knowing that freezing/unfreezing the queue, surviving config change and process death; they need different lifecycle callbacks to work.
 
-Therefore, two additional "utility classes" are provided that help with integrating the `BackstackManager`.
+Therefore, two additional "utility classes" are provided that help with activity lifecycle integration of the `BackstackManager`.
 
 These classes are the `BackstackDelegate` and the `Navigator`.
 
