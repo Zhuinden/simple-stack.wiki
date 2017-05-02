@@ -1,6 +1,6 @@
 # The big picture
 
-By default, you'd only need a `Backstack` instance and set a `StateChanger` to manipulate and navigate between your states. However, that wouldn't survive process death and wouldn't allow saving your viewstate - which is why generally, you'd need a `BackstackManager` instance.
+By default, you'd only need a `Backstack` instance and set a `StateChanger` to manipulate and navigate between your states. However, that wouldn't survive process death and wouldn't help with saving your viewstate - which is why generally, you'd need a `BackstackManager` instance.
 
 But it's worth knowing that freezing/unfreezing the queue, surviving config change and process death; they need different lifecycle callbacks to work.
 
