@@ -1,5 +1,3 @@
-Welcome to the simple-stack wiki!
-
 # Overview
 
 **Simple-Stack** provides an easy way to keep track of your state in a *persistent manner* - across configuration change and process death alike.
