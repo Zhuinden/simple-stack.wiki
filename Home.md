@@ -4,7 +4,9 @@ As [Dianne Hackborn from the Android development team once said](https://plus.go
 
 > Once we have gotten in to this entry-point (Activity) to your UI, **we really don't care how you organize the flow inside.**  Make it all one activity with  *manual changes to its views*, use *fragments (a convenience framework* we provide) or *some other framework*, ***or*** **split it into** additional internal **activities**.  Or do all three as needed.  
 
-You don't need multiple Activities to manage your "flow" inside your application. In my experience, using **one** Activity instead of orchestrating multiple of them is much easier to work with. But the alternatives had too much baggage to work around.
+You don't need multiple Activities to manage your "flow" inside your application. 
+
+In my experience, using **one** Activity instead of orchestrating multiple of them is much easier to work with. But the alternatives had too much baggage to work around.
 
 This is why Simple-Stack was created.
 
