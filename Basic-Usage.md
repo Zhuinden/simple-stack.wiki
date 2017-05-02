@@ -9,3 +9,9 @@ The [Backstack](https://github.com/Zhuinden/simple-stack/blob/master/simple-stac
 Typically, `setHistory()` is used with `HistoryBuilder` class, which allows you to construct the `List<Object>` with a builder pattern.
 
 You can obtain the `Backstack` from `Navigator.getBackstack(context)`, or `backstackDelegate.getBackstack()`, depending on which class you use to integrate the `BackstackManager`.
+
+# Handling state changes
+
+When the state stored by the backstack changes (meaning when you navigated from some view to another), the `StateChanger` is called to let you handle this state change. 
+
+When the state change is completed, the completion callback must be called.
