@@ -66,45 +66,48 @@ If you use the `DefaultStateChanger`, then your keys are expected to implement `
 
 The `BackstackDelegate` is the original lifecycle integration, where you had to delegate all callbacks manually. Typically not needed, unless you need some sort of fine-grained behavior (as in, you need to be able to create the backstack before `super.onCreate()` - as it is the case with fragments; or you need to manage multiple backstacks inside the same *activity*).
 
+For example, this is for fragments.
+
 ``` java
+public class MainActivity
+        extends AppCompatActivity
+        implements StateChanger {
+    @BindView(R.id.root)
+    RelativeLayout root;
+
     BackstackDelegate backstackDelegate;
-    DefaultStateChanger defaultStateChanger;
+    FragmentStateChanger fragmentStateChanger;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // for fragments
+        backstackDelegate = new BackstackDelegate(null /* delayed init */);
+        backstackDelegate.onCreate(savedInstanceState, //    <-- restoration BEFORE super.onCreate()!
+                getLastCustomNonConfigurationInstance(), //
+                HistoryBuilder.single(TasksKey.create()));
+
+        backstackHolder.setBackstack(backstackDelegate.getBackstack());
+
         super.onCreate(savedInstanceState);
+
         setContentView(R.layout.activity_main);
         ButterKnife.bind(this);
 
-        backstackDelegate = new BackstackDelegate(null);
-        backstackDelegate.onCreate(savedInstanceState, //
-                getLastCustomNonConfigurationInstance(), //
-                HistoryBuilder.single(new FirstKey()));
-        defaultStateChanger = DefaultStateChanger.configure()
-                .setStatePersistenceStrategy(new DefaultStateChanger.StatePersistenceStrategy() { // <-- default uses Navigator
-                    @Override
-                    public void persistViewToState(@NonNull Object previousKey, @NonNull View previousView) {
-                        backstackDelegate.persistViewToState(previousView);
-                    }
+        this.fragmentStateChanger = new FragmentStateChanger(getSupportFragmentManager(), R.id.root);
 
-                    @Override
-                    public void restoreViewFromState(@NonNull Object newKey, @NonNull View newView) {
-                        backstackDelegate.restoreViewFromState(newView);
-                    }
-                })
-                .create(this, root);
-        backstackDelegate.setStateChanger(defaultStateChanger);
+        backstackDelegate.setStateChanger(this); // <-- delayed init for fragments
     }
+
 
     @Override
     public Object onRetainCustomNonConfigurationInstance() {
-        return backstackDelegate.onRetainCustomNonConfigurationInstance();
+        return backstackDelegate.onRetainCustomNonConfigurationInstance(); // <-- !
     }
 
     @Override
     protected void onPostResume() {
         super.onPostResume();
-        backstackDelegate.onPostResume();
+        backstackDelegate.onPostResume(); // <-- !
     }
 
     @Override
@@ -116,20 +119,33 @@ The `BackstackDelegate` is the original lifecycle integration, where you had to 
 
     @Override
     protected void onPause() {
-        backstackDelegate.onPause();
+        backstackDelegate.onPause(); // <-- !
         super.onPause();
     }
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        backstackDelegate.persistViewToState(root.getChildAt(0)); // <-- !
-        backstackDelegate.onSaveInstanceState(outState);
+        backstackDelegate.onSaveInstanceState(outState); // <-- !
     }
 
     @Override
     protected void onDestroy() {
-        backstackDelegate.onDestroy();
+        backstackDelegate.onDestroy(); // <-- !
         super.onDestroy();
     }
+
+    @Override
+    public void handleStateChange(StateChange stateChange, Callback completionCallback) {
+        if(stateChange.topNewState().equals(stateChange.topPreviousState())) {
+            // no-op
+            completionCallback.stateChangeComplete();
+            return;
+        }
+
+        fragmentStateChanger.handleStateChange(stateChange); // <--- check sample for this
+
+        completionCallback.stateChangeComplete();
+    }
+}
 ```
