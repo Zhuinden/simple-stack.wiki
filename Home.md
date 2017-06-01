@@ -1,1 +1,1 @@
-Welcome to the simple-stack wiki!
+Please check out the wiki pages on the right.
