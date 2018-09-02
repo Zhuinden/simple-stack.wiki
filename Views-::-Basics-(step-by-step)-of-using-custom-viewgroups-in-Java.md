@@ -277,3 +277,5 @@ public class HelloWorldView extends RelativeLayout implements Bundleable {
         }
     }
 ```
+
+Another option is to store the View's state inside ScopedServices, and have the registered service handle the state persistence by implementing `Bundleable`.
