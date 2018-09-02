@@ -29,10 +29,10 @@ replaceHistory(HomeKey.create());
 or
 
 ``` java
-    @OnClick(R.id.home_button)
-    public void goToOtherView(View view) {
-        backstack.goTo(OtherKey.create());
-    }
+@OnClick(R.id.home_button)
+public void goToOtherView(View view) {
+    navigateTo(OtherKey.create());
+}
 ```
 
 # BackstackDelegate
