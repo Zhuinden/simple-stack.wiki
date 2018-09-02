@@ -12,12 +12,11 @@ Using `simple-stack`, Fragment navigation can be as simple as:
 
 ``` java
     private void replaceHistory(Object rootKey) {
-        backstackDelegate.getBackstack()
-            .setHistory(History.single(rootKey), StateChange.REPLACE);
+        backstack.setHistory(History.single(rootKey), StateChange.REPLACE);
     }
 
     public void navigateTo(Object key) {
-        backstackDelegate.getBackstack().goTo(key);
+        backstack.goTo(key);
     }
 ```
 
@@ -32,7 +31,7 @@ or
 ``` java
     @OnClick(R.id.home_button)
     public void goToOtherView(View view) {
-        MainActivity.get(view.getContext()).navigateTo(OtherKey.create());
+        backstack.goTo(OtherKey.create());
     }
 ```
 
@@ -56,13 +55,16 @@ public class MainActivity
     BackstackDelegate backstackDelegate;
     FragmentStateChanger fragmentStateChanger;
 
+    Backstack backstack;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        backstackDelegate = new BackstackDelegate(null);
+        backstackDelegate = new BackstackDelegate();
         backstackDelegate.onCreate(savedInstanceState,
                 getLastCustomNonConfigurationInstance(),
                 History.single(HomeKey.create()));
         backstackDelegate.registerForLifecycleCallbacks(this);
+        backstack = backstackDelegate.getBackstack();
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_main);
