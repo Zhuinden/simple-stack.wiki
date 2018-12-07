@@ -52,7 +52,7 @@ or
 
 When using the `lookupService` method, Simple-Stack assumes a parent-child hierarchy across all scopes that exist within the navigation history. This means that you can find the service on a given scope tag even if it was bound for a previous scope. This allows sharing data across screens without having to parcel them (however, it is recommended to use an observable holder, like BehaviorRelay or LiveData).
 
-# More info
+# What service lookup actually does
 
 
 The test in
