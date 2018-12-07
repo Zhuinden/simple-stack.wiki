@@ -54,4 +54,35 @@ When using the `lookupService` method, Simple-Stack assumes a parent-child hiera
 
 # More info
 
-For a more detailed explanation on how implicit scope parents and explicit scope parents work (and the order of scopes that are accessed during a service lookup), check out my answer [**here**](https://github.com/Zhuinden/simple-stack/issues/116#issuecomment-431322225).
+
+The test in
+
+``` java
+        /*
+         *                    PARENT0
+         *            PARENT1
+         *     PARENT2       PARENT3         PARENT4
+         *   CHILD1 CHILD2    CHILD3     CHILD4   CHILD5
+         */
+        backstackManager.setup(
+                History.of(
+                        new ChildKey("C1", History.of("P0", "P1", "P2")),
+                        new ChildKey("C2", History.of("P0", "P1", "P2")),
+                        new ChildKey("C3", History.of("P0", "P1", "P3")),
+                        new ChildKey("C4", History.of("P0", "P4")),
+                        new ChildKey("C5", History.of("P0", "P4"))
+                )
+        );
+```
+
+is testing the following setup:
+
+![flow-test dot](https://user-images.githubusercontent.com/11718392/47214206-889b3780-d39d-11e8-84ec-8b8f371c33e7.png)
+
+In which a traversal from the active-most scope (CHILD5) is the following order:
+
+```
+CHILD5 -> PARENT4 -> CHILD4 -> CHILD3 -> PARENT3 -> PARENT1 -> PARENT0 -> CHILD2 -> PARENT2 -> CHILD1
+```
+
+Because lookup prefers explicit parents, but it eventually goes to implicit parents, their explicit parents, then next implicit, and so on; but it doesn't check the same scope tag twice.
