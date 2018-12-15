@@ -142,6 +142,8 @@ public abstract class HomeKey extends BaseKey {
 }
 ```
 
+Make sure you have a non-default `toString()` implementation (for example using `data class` in Kotlin), because the system hashCode included with the default `toString()` is NOT the same after process death, and could cause subtle bugs. (hence the use of AutoValue in the above example) 
+
 ## Obtaining input parameters
 
 We can define a `BaseFragment` which allows us to retrieve the key from its arguments bundle.
