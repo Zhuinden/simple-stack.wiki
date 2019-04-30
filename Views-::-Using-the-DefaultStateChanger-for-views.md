@@ -12,7 +12,7 @@ Of course, for this to work, and **in order to use `DefaultStateChanger`, your s
 
 The default state changer uses a `KeyContextWrapper` as the base context of your view, thus allowing you to obtain the key associated with your view directly via `Backstack.getKey(getContext())`.
 
-# StateKeys
+# DefaultViewKey
 
 By default, `DefaultViewKey`s provide the layout to inflate, and the view change handler used during forward and backward animation.
 
