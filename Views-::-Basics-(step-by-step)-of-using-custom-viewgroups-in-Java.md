@@ -170,8 +170,7 @@ In your Activity, you generally want to do the following, or something similar:
 
 ``` java
 public class MainActivity
-        extends AppCompatActivity
-        implements StateChanger {
+        extends AppCompatActivity {
     @BindView(R.id.root)
     RelativeLayout root;
 
