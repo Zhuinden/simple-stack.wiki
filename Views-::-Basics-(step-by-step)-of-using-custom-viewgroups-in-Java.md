@@ -112,11 +112,6 @@ public abstract class HelloWorldKey extends BaseKey {
     }
 
     @Override
-    public int title() {
-        return R.string.hello_world_title;
-    }
-
-    @Override
     public int layout() {
         return R.layout.hello_world_view;
     }
@@ -126,14 +121,11 @@ public abstract class HelloWorldKey extends BaseKey {
 Where `BaseKey` is
 
 ``` java
-public abstract class BaseKey implements StateKey, Parcelable {
+public abstract class BaseKey implements DefaultViewKey, Parcelable {
     @Override
     public ViewChangeHandler viewChangeHandler() {
         return new SegueViewChangeHandler();
     }
-
-    @StringRes
-    public abstract int title();
 }
 ```
 
@@ -189,23 +181,7 @@ public class MainActivity
         setContentView(R.layout.activity_main);
         ButterKnife.bind(this);
 
-        Navigator.configure()
-                .setShouldPersistContainerChild(true)
-                .setStateChanger(DefaultStateChanger.configure()
-                        .setExternalStateChanger(this)
-                        .create(this, root))
-                .install(this, root, History.single(HelloWorldKey.create()));
-    }
-    
-    @Override
-    public void handleStateChange(StateChange stateChange, StateChanger.Callback completionCallback) {
-        if(stateChange.topNewState().equals(stateChange.topPreviousState())) {
-            completionCallback.stateChangeComplete();
-            return;
-        }
-        BaseKey key = stateChange.topNewState();
-        setTitle(key.title());
-        completionCallback.stateChangeComplete();
+        Navigator.install(this, root, History.single(HelloWorldKey.create()));
     }
 }
 ```
