@@ -137,19 +137,15 @@ public abstract class BaseKey implements StateKey, Parcelable {
 }
 ```
 
-### Setting up auto-value and PaperParcel
+### Setting up auto-value
 
-For `AutoValue` to work, you need to add it as a `compileOnly` and `annotationProcessor` dependency. We'll also add `PaperParcel` to automatically generate create immutable value objects that are Parcelable. 
-
-(Note, in Kotlin, you can use `@Parcelize data class` instead of PaperParcel/AutoValue).
+For `AutoValue` to work, you need to add it as a `compileOnly` and `annotationProcessor` dependency. The samples use `auto-parcel` to make them Parcelable, but with Kotlin, you can use `@Parcelize data class`.
 
 ``` groovy
 dependencies {
     ....
-    compileOnly "com.google.auto.value:auto-value:1.4.1"
+    provided "com.google.auto.value:auto-value:1.4.1"
     annotationProcessor "com.google.auto.value:auto-value:1.4.1"
-    implementation 'nz.bradcampbell:paperparcel:2.0.4'
-    annotationProcessor 'nz.bradcampbell:paperparcel-compiler:2.0.4'
 }
 ```
 
@@ -194,6 +190,7 @@ public class MainActivity
         ButterKnife.bind(this);
 
         Navigator.configure()
+                .setShouldPersistContainerChild(true)
                 .setStateChanger(DefaultStateChanger.configure()
                         .setExternalStateChanger(this)
                         .create(this, root))
@@ -225,57 +222,3 @@ If you're using Navigator, then you can easily access the backstack with `Naviga
         Navigator.getBackstack(view.getContext()).goTo(OtherKey.create());
     }
 ```
-
-## Navigating if you're NOT using Navigator
-
-If you're **NOT** using Navigator, then you'd need to pass the `Backstack` instance, for which I generally use the `getSystemService()` trick, but in single-Activity setups a singleton `BackstackHolder` you inject is also reasonable.
-
-In fact, in a real app, we're passing the Activity itself via the `getSystemService()` trick:
-
-``` java
-    // mainActivity
-    public static final String TAG = "MainActivity";
-
-    public static MainActivity get(Context context) {
-        // noinspection ResourceType
-        return (MainActivity) context.getSystemService(TAG);
-    }
-
-    public void goToChild(Key key) {
-        backstackDelegate.getBackstack().goTo(key); // <-- for example, for fragments
-    }
-```
-
-and
-
-``` java
-    @OnClick(R.id.some_button)
-    void onSomeButtonClicked(View view) {
-        MainActivity.get(getContext()).goToChild(SomeKey.create());
-    }
-```
-
-# Persisting the state of a custom viewgroup
-
-By default you can only use `Parcelable onSaveInstanceState()` in a custom viewgroup. [That's tricky to do](https://stackoverflow.com/a/3542895/2413303), so `DefaultStateChanger` also calls `toBundle()` and `fromBundle()` methods if your custom viewgroup implements `Bundleable`.
-
-``` java
-public class HelloWorldView extends RelativeLayout implements Bundleable {
-    // ...
-
-    @Override
-    public StateBundle toBundle() {
-        StateBundle stateBundle = new StateBundle(); 
-        // persist
-        return stateBundle;
-    }
-
-    @Override
-    public void fromBundle(StateBundle stateBundle) {
-        if(stateBundle != null) {
-            // restore
-        }
-    }
-```
-
-Another option is to store the View's state inside ScopedServices, and have the registered service handle the state persistence by implementing `Bundleable`.
