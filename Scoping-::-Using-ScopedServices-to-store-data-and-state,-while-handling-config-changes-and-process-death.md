@@ -8,25 +8,33 @@ The way scoping works in Simple-Stack is that if a given key exists within the n
 
 Assuming the following class exists:
 
-    public class ServiceProvider implements ScopedServices {
-        ...
-    }
+``` java
+public class ServiceProvider implements ScopedServices {
+    ...
+}
+```
 
 You can set scoped services on BackstackManager, Navigator, or BackstackDelegate. It depends on which one you are using.
 
-    backstackDelegate.setScopedServices(this /* activity */, new ServiceProvider());
-    backstackDelegate.onCreate(...)
+``` java
+backstackDelegate.setScopedServices(this /* activity */, new ScopeConfiguration());
+backstackDelegate.onCreate(...)
+```
 
 or
 
-    Navigator.configure() 
-             .setScopedServices(new ServiceProvider())
-             .install(...);
+``` java
+Navigator.configure() 
+         .setScopedServices(new ScopeConfiguration())
+         .install(...);
+```
 
 or
 
-    backstackManager.setScopedServices(new ServiceProvider());
-    backstackManager.setup(...)
+``` java
+backstack.setScopedServices(new ScopeConfiguration());
+backstack.setup(...)
+```
 
 # Service lifecycle
 
@@ -34,7 +42,7 @@ The binder is called only if the scope does not exist yet, so services for a giv
 
 The services are destroyed when there are no more keys with the associated scope tag found in the new history.
 
-To be notified of when the service is created (and restored), and destroyed, it is possible to implement `ScopedServices.Scoped`.
+To be notified of when the service is created (and restored), and destroyed, it is possible to implement `ScopedServices.Registered`.
 
 To be notified of when the service's scope becomes the topmost scope (or stops being the topmost scope), it is possible to implement `ScopedServices.Activated`.
 
@@ -44,11 +52,23 @@ To automatically persist/restore the state of a service to `StateBundle` to surv
 
 To find a service, we must find it by the service tag that it was registered with.
 
-    MyService service = Navigator.lookupService(context, serviceTag);
+``` java
+MyService service = Navigator.lookupService(context, serviceTag);
+```
 
 or
 
-    MyService service = backstackDelegate.lookupService(context, serviceTag);
+``` java
+MyService service = backstackDelegate.lookupService(context, serviceTag);
+```
+
+or
+
+``` java
+MyService service = backstack.lookupService(context, serviceTag);
+```
+
+
 
 When using the `lookupService` method, Simple-Stack assumes a parent-child hierarchy across all scopes that exist within the navigation history. This means that you can find the service on a given scope tag even if it was bound for a previous scope. This allows sharing data across screens without having to parcel them (however, it is recommended to use an observable holder, like BehaviorRelay or LiveData).
 
