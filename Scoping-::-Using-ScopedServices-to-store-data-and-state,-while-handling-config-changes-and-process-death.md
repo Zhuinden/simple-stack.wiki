@@ -99,6 +99,12 @@ is testing the following setup:
 
 ![flow-test dot](https://user-images.githubusercontent.com/11718392/47214206-889b3780-d39d-11e8-84ec-8b8f371c33e7.png)
 
+**Note:**
+
+- `red` arrows show `implicit scopes`, created if the given key in the history is a `ScopeKey`
+
+- `black` arrows represent `explicit scopes`, created if the given key in history is a `ScopeKey.Child`, and describes its parents with a `List<String>`
+
 In which a traversal from the active-most scope (CHILD5) is the following order:
 
 ```
