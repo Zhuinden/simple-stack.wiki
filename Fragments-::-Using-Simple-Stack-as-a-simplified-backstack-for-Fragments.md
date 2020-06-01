@@ -6,77 +6,36 @@ Also, the `BackstackChangeListener` only provides the fact that the backstack ha
 
 Using Simple-Stack, it is possible to keep track of what Fragments are currently active, and simplify navigation between them.
 
-# Keys
+## Typical usage
 
-## Identifying the fragment, and providing input parameters
+We can define a `BaseFragment` which allows us to retrieve the screen key from the Fragment's arguments bundle. This allows us to pass arguments in a type-safe manner, without any magic tricks like the `safeargs` Gradle plugin, or XML descriptors. Just regular `@Parcelize data class`.
 
-We can bind the parameters of the fragment to a key, which will also identify it as its tag.
-
-``` java
-public abstract class BaseKey implements Parcelable {
-    public String getFragmentTag() {
-        return toString();
-    }
-
-    public final BaseFragment newFragment() {
-        BaseFragment fragment = createFragment();
-        Bundle bundle = fragment.getArguments();
-        if (bundle == null) {
-            bundle = new Bundle();
-        }
-        bundle.putParcelable("KEY", this);
-        fragment.setArguments(bundle);
-        return fragment;
-    }
-
-    protected abstract BaseFragment createFragment();
+``` kotlin
+class BaseFragment: Fragment() {
+    fun <T: BaseKey> getKey(): T = requireArguments().getParcelable("KEY");
 }
 ```
 
-And
+where 
 
-``` java
-@AutoValue
-public abstract class HomeKey extends BaseKey {
-    public static HomeKey create() {
-        return new AutoValue_HomeKey();
-    }
-
-    @Override
-    protected BaseFragment createFragment() {
-        return new HomeFragment();
-    }
-}
-```
-
-Make sure you have a non-default `toString()` implementation (for example using `data class` in Kotlin), because the system hashCode included with the default `toString()` is NOT the same after process death, and could cause subtle bugs. (hence the use of AutoValue in the above example) 
-
-## Obtaining input parameters
-
-We can define a `BaseFragment` which allows us to retrieve the key from its arguments bundle.
-
-``` java
-public class BaseFragment extends Fragment {
-    public final <T extends BaseKey> T getKey() {
-        return getArguments() != null ? getArguments().<T>getParcelable("KEY") : null;
-    }
-}
+``` kotlin
+abstract class BaseKey: Parcelable
 ```
 
 and then
 
-``` java
-public class HomeFragment
-        extends BaseFragment {
+``` kotlin
+class HomeFragment: BaseFragment() {
     // ...
     @Override
-    public void onViewCreated(View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        ButterKnife.bind(this, view);
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-        HomeKey homeKey = getKey();
+        val key: HomeKey = getKey()
     }
 ```
+
+As for how to get the key into the arguments bundle in a reliable way whenever Fragment navigation occurs, see the FragmentStateChanger in the following section.
 
 # Providing navigation
 
@@ -100,6 +59,7 @@ public class FragmentStateChanger {
     }
 
     public void handleStateChange(StateChange stateChange) {
+        fragmentManager.executePendingTransactions();
         FragmentTransaction fragmentTransaction = fragmentManager.beginTransaction().disallowAddToBackStack();
         if(stateChange.getDirection() == StateChange.FORWARD) {
             fragmentTransaction.setCustomAnimations(R.anim.slide_in_from_right, R.anim.slide_out_to_left, R.anim.slide_in_from_right, R.anim.slide_out_to_left);
