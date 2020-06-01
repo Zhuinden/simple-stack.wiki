@@ -60,41 +60,42 @@ public class FragmentStateChanger {
 
     public void handleStateChange(StateChange stateChange) {
         fragmentManager.executePendingTransactions();
+
         FragmentTransaction fragmentTransaction = fragmentManager.beginTransaction().disallowAddToBackStack();
-        if(stateChange.getDirection() == StateChange.FORWARD) {
+        if (stateChange.getDirection() == StateChange.FORWARD) {
             fragmentTransaction.setCustomAnimations(R.anim.slide_in_from_right, R.anim.slide_out_to_left, R.anim.slide_in_from_right, R.anim.slide_out_to_left);
-        } else if(stateChange.getDirection() == StateChange.BACKWARD) {
+        } else if (stateChange.getDirection() == StateChange.BACKWARD) {
             fragmentTransaction.setCustomAnimations(R.anim.slide_in_from_left, R.anim.slide_out_to_right, R.anim.slide_in_from_left, R.anim.slide_out_to_right);
         }
 
-        for(BaseKey oldKey : stateChange.<BaseKey>getPreviousState()) {
+        List<Step5Screen> previousKeys = stateChange.getPreviousKeys();
+        List<Step5Screen> newKeys = stateChange.getNewKeys();
+        for (Step5Screen oldKey : previousKeys) {
             Fragment fragment = fragmentManager.findFragmentByTag(oldKey.getFragmentTag());
-            if(fragment != null) {
-                if(!stateChange.getNewState().contains(oldKey)) {
-                    fragmentTransaction.remove(fragment);
-                } else if(!fragment.isDetached()) {
-                    fragmentTransaction.detach(fragment);
+            if (fragment != null) {
+                if (!newKeys.contains(oldKey)) {
+                    fragmentTransaction.remove(fragment); // remove fragments not in backstack
+                } else if (!fragment.isDetached()) {
+                    fragmentTransaction.detach(fragment); // destroy view of fragment not top
                 }
             }
         }
-        for(BaseKey newKey : stateChange.<BaseKey>getNewState()) {
+        for (Step5Screen newKey : newKeys) {
             Fragment fragment = fragmentManager.findFragmentByTag(newKey.getFragmentTag());
-            if(newKey.equals(stateChange.topNewState())) {
-                if(fragment != null) {
-                    if(fragment.isRemoving()) {
-                        fragment = newKey.newFragment();
-                        fragmentTransaction.replace(containerId, fragment, newKey.getFragmentTag());
-                    }
-                    if(fragment.isHidden()) {
-                        fragmentTransaction.show(fragment);
+            if (newKey.equals(stateChange.topNewKey())) {
+                if (fragment != null) {
+                    if (fragment.isRemoving()) { // fragments are quirky, they die asynchronously. Ignore if they're still there.
+                        fragmentTransaction.replace(containerId, newKey.createFragment(), newKey.getFragmentTag());
+                    } else if (fragment.isDetached()) {
+                        fragmentTransaction.attach(fragment); // show top fragment if already exists
                     }
                 } else {
-                    fragment = newKey.newFragment();
+                    fragment = newKey.createFragment(); // create and add new top if did not exist
                     fragmentTransaction.add(containerId, fragment, newKey.getFragmentTag());
                 }
             } else {
-                if(fragment != null && !fragment.isHidden()) {
-                    fragmentTransaction.hide(fragment);
+                if (fragment != null && !fragment.isDetached()) {
+                    fragmentTransaction.detach(fragment); // fragment not on top should not be showing
                 }
             }
         }
