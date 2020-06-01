@@ -19,7 +19,9 @@ class BaseFragment: Fragment() {
 where 
 
 ``` kotlin
-abstract class BaseKey: Parcelable
+abstract class BaseKey: Parcelable {
+    open fun getFragmentTag(): String = toString()
+}
 ```
 
 and then
