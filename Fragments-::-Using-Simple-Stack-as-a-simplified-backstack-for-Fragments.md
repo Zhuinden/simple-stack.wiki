@@ -20,7 +20,7 @@ where
 
 ``` kotlin
 abstract class BaseKey: Parcelable {
-    open fun getFragmentTag(): String = toString()
+    open val fragmentTag: String = toString()
 }
 ```
 
